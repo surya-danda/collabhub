@@ -17,38 +17,42 @@ const UserDetailModal = ({ user, score, onClose, onStartCollaboration }) => {
           </button>
         </div>
 
-        <div className="mb-6">
-          <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">{score.total}/100</div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">Collaboration Success Score</div>
-        </div>
+        {score && (
+          <div className="mb-6">
+            <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">{score.total}/100</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">Collaboration Success Score</div>
+          </div>
+        )}
 
-        <div className="mb-6">
-          <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">Why This Match?</h3>
-          <div className="space-y-2">
-            <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
-              <span className="text-gray-700 dark:text-gray-300">Skill Alignment</span>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.skillMatch}%</span>
-            </div>
-            <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
-              <span className="text-gray-700 dark:text-gray-300">Badge Contribution</span>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.badgeContribution}%</span>
-            </div>
-            <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
-              <span className="text-gray-700 dark:text-gray-300">Experience Contribution</span>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.experienceContribution}%</span>
-            </div>
-            <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
-              <span className="text-gray-700 dark:text-gray-300">Availability Overlap</span>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.availabilityOverlap}%</span>
-            </div>
-            <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
-              <span className="text-gray-700 dark:text-gray-300">Reliability</span>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.reliability}%</span>
+        {score && (
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">Why This Match?</h3>
+            <div className="space-y-2">
+              <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                <span className="text-gray-700 dark:text-gray-300">Skill Alignment</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.skillMatch}%</span>
+              </div>
+              <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                <span className="text-gray-700 dark:text-gray-300">Badge Contribution</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.badgeContribution}%</span>
+              </div>
+              <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                <span className="text-gray-700 dark:text-gray-300">Experience Contribution</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.experienceContribution}%</span>
+              </div>
+              <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                <span className="text-gray-700 dark:text-gray-300">Availability Overlap</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.availabilityOverlap}%</span>
+              </div>
+              <div className="flex justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                <span className="text-gray-700 dark:text-gray-300">Reliability</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">{score.breakdown.reliability}%</span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {score.breakdown.relevantBadges && score.breakdown.relevantBadges.length > 0 && (
+        {score && score.breakdown.relevantBadges && score.breakdown.relevantBadges.length > 0 && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Relevant Badges</h3>
             <BadgeDisplay badges={score.breakdown.relevantBadges} />

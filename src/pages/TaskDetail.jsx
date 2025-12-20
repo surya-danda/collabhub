@@ -1,26 +1,17 @@
-import { collection, doc, getDoc, getDocs, increment, query, updateDoc, where } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { doc, getDoc, updateDoc, increment, collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../utils/firebase';
+import { useAuth } from '../contexts/AuthContext';
+import { calculateBadges } from '../utils/scoring';
 import Layout from '../components/Layout';
+import TaskChat from '../components/TaskChat';
 import ReviewModal from '../components/ReviewModal';
 import StatusBadge from '../components/StatusBadge';
-import TaskChat from '../components/TaskChat';
-import { useAuth } from '../contexts/AuthContext';
-import { db } from '../utils/firebase';
-import { calculateBadges } from '../utils/scoring';
-const useNotification = () => {
-  try {
-    const { addNotification } = require('../components/NotificationContainer').useNotification();
-    return { addNotification };
-  } catch {
-    return { addNotification: (msg, type) => console.log(`[${type}] ${msg}`) };
-  }
-};
 
 const TaskDetail = () => {
   const { taskId } = useParams();
   const { currentUser } = useAuth();
-  const { addNotification } = useNotification();
   const navigate = useNavigate();
   const [task, setTask] = useState(null);
   const [creator, setCreator] = useState(null);
@@ -58,7 +49,7 @@ const TaskDetail = () => {
 
     if (newStatus === 'pending-approval') {
       updateData.completedBy = currentUser.uid;
-      addNotification('Task submitted for approval', 'success');
+      alert('Task submitted for approval!');
     }
 
     await updateDoc(doc(db, 'tasks', taskId), updateData);
@@ -86,20 +77,12 @@ const TaskDetail = () => {
         badges: newBadges
       });
 
-      // Update task to approved status (but not completed yet - waiting for review)
-      await updateDoc(doc(db, 'tasks', taskId), {
-        status: 'approved',
-        approvedBy: currentUser.uid,
-        updatedAt: new Date()
-      });
-
-      addNotification('Task approved! Now provide your review.', 'success');
-      
-      // Show review modal immediately
+      // Show review modal IMMEDIATELY
       setShowReviewModal(true);
+      
     } catch (error) {
       console.error('Error approving task:', error);
-      addNotification('Failed to approve task', 'error');
+      alert('Failed to approve task');
     }
   };
 
@@ -109,7 +92,7 @@ const TaskDetail = () => {
         status: 'cancelled',
         updatedAt: new Date()
       });
-      addNotification('Task cancelled', 'info');
+      alert('Task cancelled');
       navigate('/dashboard');
     }
   };
@@ -117,7 +100,7 @@ const TaskDetail = () => {
   const handleReviewSubmit = () => {
     setShowReviewModal(false);
     fetchTask();
-    addNotification('Task completed and reviewed successfully!', 'success');
+    alert('Review submitted successfully!');
   };
 
   if (loading) return (
@@ -142,7 +125,6 @@ const TaskDetail = () => {
   const getStatusColor = (status) => {
     switch(status) {
       case 'completed': return 'bg-green-50 text-green-700 border-green-300';
-      case 'approved': return 'bg-purple-50 text-purple-700 border-purple-300';
       case 'pending-approval': return 'bg-yellow-50 text-yellow-700 border-yellow-300';
       case 'in-progress': return 'bg-primary-50 text-primary-700 border-primary-300';
       case 'cancelled': return 'bg-red-50 text-red-700 border-red-300';
@@ -203,55 +185,44 @@ const TaskDetail = () => {
             </div>
           )}
 
-          {/* Action Buttons - Role-Based */}
+          {/* Action Buttons */}
           <div className="flex gap-3">
-            {/* Collaborator Actions */}
+            {/* Collaborator: Start Working */}
             {isCollaborator && task.status === 'open' && (
               <button
                 onClick={() => updateStatus('in-progress')}
-                className="px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-primary-700 transition-all shadow-soft flex items-center gap-2"
+                className="px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-primary-700 transition-all shadow-soft"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
                 Start Working
               </button>
             )}
 
+            {/* Collaborator: Submit for Approval */}
             {isCollaborator && task.status === 'in-progress' && (
               <button
                 onClick={() => updateStatus('pending-approval')}
-                className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white rounded-xl font-semibold hover:from-yellow-600 hover:to-yellow-700 transition-all shadow-soft flex items-center gap-2"
+                className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white rounded-xl font-semibold hover:from-yellow-600 hover:to-yellow-700 transition-all shadow-soft"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Submit for Approval
+                Mark as Completed
               </button>
             )}
 
-            {/* Creator Actions */}
+            {/* Creator: Approve & Rate */}
             {isCreator && task.status === 'pending-approval' && (
               <button
                 onClick={handleApproval}
-                className="px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-soft flex items-center gap-2"
+                className="px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-soft"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Approve & Review
+                Approve & Rate Collaborator
               </button>
             )}
 
+            {/* Creator: Cancel Task */}
             {isCreator && (task.status === 'open' || task.status === 'in-progress') && (
               <button
                 onClick={handleCancelTask}
-                className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold hover:from-red-600 hover:to-red-700 transition-all shadow-soft flex items-center gap-2"
+                className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold hover:from-red-600 hover:to-red-700 transition-all shadow-soft"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
                 Cancel Task
               </button>
             )}
@@ -262,29 +233,31 @@ const TaskDetail = () => {
             <div className="mt-4 p-4 bg-yellow-50 border-2 border-yellow-200 rounded-xl">
               <div className="flex items-start gap-3">
                 <svg className="w-6 h-6 text-yellow-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <div>
-                  <p className="font-semibold text-yellow-800">Approval Requested</p>
+                  <p className="font-semibold text-yellow-800">Work Completed - Awaiting Your Approval</p>
                   <p className="text-sm text-yellow-700 mt-1">
-                    {collaborator?.name} has marked this task as completed. Please review the work and approve to complete the collaboration.
+                    {collaborator?.name} has marked this task as completed. Click "Approve & Rate Collaborator" to review their work.
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Review Display */}
-          {task.review && (
+          {/* Review Display (After Completion) */}
+          {task.review && task.status === 'completed' && (
             <div className="mt-6 p-5 bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-xl">
               <div className="flex items-center gap-2 mb-3">
                 <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <h3 className="font-bold text-green-900 text-lg">Task Completed & Reviewed</h3>
+                <h3 className="font-bold text-green-900 text-lg">Task Completed Successfully</h3>
               </div>
               <div className="flex items-center gap-3 mb-3">
-                <span className="text-3xl text-yellow-500">{'★'.repeat(task.review.rating)}{'☆'.repeat(5-task.review.rating)}</span>
+                <span className="text-3xl text-yellow-500">
+                  {'★'.repeat(task.review.rating)}{'☆'.repeat(5-task.review.rating)}
+                </span>
                 <span className="text-sm font-semibold text-green-700 bg-green-200 px-3 py-1 rounded-full">
                   {task.review.rating}/5 Stars
                 </span>
@@ -300,8 +273,8 @@ const TaskDetail = () => {
         {/* Chat Section */}
         <TaskChat taskId={taskId} />
 
-        {/* Review Modal */}
-        {showReviewModal && (
+        {/* Review Modal - THIS IS THE KEY PART */}
+        {showReviewModal && collaborator && (
           <ReviewModal
             task={task}
             collaborator={collaborator}

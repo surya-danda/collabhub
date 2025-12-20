@@ -5,10 +5,18 @@ import ProfileEditor from '../components/ProfileEditor';
 import ProjectManager from '../components/ProjectManager';
 import StatusSelector from '../components/StatusSelector';
 import { useAuth } from '../contexts/AuthContext';
+import './Profile.css';
 
 const Profile = () => {
   const { userProfile } = useAuth();
   const [editing, setEditing] = useState(false);
+
+  const getAvailabilityStatus = (availability) => {
+    if (!availability) return { status: 'NOT AVAILABLE', emoji: '❌', color: 'red' };
+    if (availability <= 2) return { status: 'NOT AVAILABLE', emoji: '❌', color: 'red' };
+    if (availability <= 4) return { status: 'MAYBE AVAILABLE', emoji: '⚠️', color: 'yellow' };
+    return { status: 'FULLY AVAILABLE', emoji: '✅', color: 'green' };
+  };
 
   if (!userProfile) return (
     <Layout>
@@ -53,24 +61,69 @@ const Profile = () => {
                   <StatusSelector currentStatus={userProfile.status} />
                 </div>
 
-                <div className="grid grid-cols-3 gap-4 mt-6">
-                  <div className="text-center p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl border border-yellow-200">
-                    <div className="text-3xl font-bold text-yellow-700">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8">
+                  {/* Rating Box */}
+                  <div className="metric-box bg-white dark:bg-slate-800 rounded-xl border-2 border-yellow-300 dark:border-yellow-600 p-6 text-center hover:shadow-lg transition-all">
+                    <div className="mb-3">
+                      <span className="text-4xl">⭐</span>
+                    </div>
+                    <div className="text-yellow-700 dark:text-yellow-400 text-xs font-semibold uppercase tracking-wide mb-2">Rating</div>
+                    <div className="text-3xl font-bold text-yellow-600 dark:text-yellow-500">
                       {userProfile.rating?.toFixed(1) || 'N/A'}
                     </div>
-                    <div className="text-xs text-yellow-600 font-medium">★ Rating</div>
+                    <div className="text-xs text-yellow-600 dark:text-yellow-400 mt-1">/5.0</div>
                   </div>
-                  <div className="text-center p-4 bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl border border-primary-200">
-                    <div className="text-3xl font-bold text-primary-700">
+
+                  {/* Projects Box */}
+                  <div className="metric-box bg-white dark:bg-slate-800 rounded-xl border-2 border-blue-300 dark:border-blue-600 p-6 text-center hover:shadow-lg transition-all">
+                    <div className="mb-3">
+                      <span className="text-4xl">📁</span>
+                    </div>
+                    <div className="text-blue-700 dark:text-blue-400 text-xs font-semibold uppercase tracking-wide mb-2">Projects</div>
+                    <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">
                       {userProfile.tasksCompletedCount || 0}
                     </div>
-                    <div className="text-xs text-primary-600 font-medium">Tasks Completed</div>
+                    <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">Completed</div>
                   </div>
-                  <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border border-green-200">
-                    <div className="text-3xl font-bold text-green-700">
-                      {userProfile.availability}/5
+
+                  {/* Availability Box */}
+                  <div className="metric-box bg-white dark:bg-slate-800 rounded-xl border-2 border-green-300 dark:border-green-600 p-6 text-center hover:shadow-lg transition-all">
+                    <div className="mb-3">
+                      <span className="text-4xl">📅</span>
                     </div>
-                    <div className="text-xs text-green-600 font-medium">Availability</div>
+                    <div className="text-green-700 dark:text-green-400 text-xs font-semibold uppercase tracking-wide mb-2">Availability</div>
+                    <div className="text-3xl font-bold text-green-600 dark:text-green-500 mb-2">
+                      {userProfile.availability || 0}
+                    </div>
+                    <div className="text-xs text-green-600 dark:text-green-400 mb-3">/5</div>
+                    
+                    {/* Dynamic Status Display */}
+                    {(() => {
+                      const availStatus = getAvailabilityStatus(userProfile.availability);
+                      const statusColors = {
+                        red: 'text-red-600 dark:text-red-400',
+                        yellow: 'text-yellow-600 dark:text-yellow-400',
+                        green: 'text-green-600 dark:text-green-400'
+                      };
+                      
+                      return (
+                        <div className={`${statusColors[availStatus.color]} text-xs font-bold uppercase tracking-wider animate-pulse`}>
+                          {availStatus.emoji} {availStatus.status}
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Verified Status Box */}
+                  <div className="metric-box bg-white dark:bg-slate-800 rounded-xl border-2 border-purple-300 dark:border-purple-600 p-6 text-center hover:shadow-lg transition-all">
+                    <div className="mb-3">
+                      <span className="text-4xl">{userProfile.verified ? '✅' : '⏳'}</span>
+                    </div>
+                    <div className="text-purple-700 dark:text-purple-400 text-xs font-semibold uppercase tracking-wide mb-2">Status</div>
+                    <div className="text-3xl font-bold text-purple-600 dark:text-purple-500">
+                      {userProfile.verified ? 'Verified' : 'Pending'}
+                    </div>
+                    <div className="text-xs text-purple-600 dark:text-purple-400 mt-1">{userProfile.verified ? '✓ Confirmed' : 'Review'}</div>
                   </div>
                 </div>
               </div>
@@ -78,13 +131,17 @@ const Profile = () => {
 
             {/* Badges Section */}
             <div className="bg-white rounded-2xl shadow-soft border border-neutral-200 p-6">
-              <h2 className="text-xl font-semibold text-neutral-900 mb-4">Earned Badges</h2>
+              <div className="heading-container badges-heading">
+                <h2 className="text-xl font-semibold text-blue-600 mb-4">🏆 Earned Badges</h2>
+              </div>
               <BadgeDisplay badges={userProfile.badges} />
             </div>
 
             {/* Skills Section */}
             <div className="bg-white rounded-2xl shadow-soft border border-neutral-200 p-6">
-              <h2 className="text-xl font-semibold text-neutral-900 mb-4">Skills</h2>
+              <div className="heading-container skills-heading">
+                <h2 className="text-xl font-semibold text-blue-600 mb-4">⚡ Skills</h2>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {userProfile.skills?.map((skill, idx) => (
                   <span key={idx} className="px-4 py-2 bg-primary-50 text-primary-700 font-medium rounded-full border border-primary-200">
@@ -96,13 +153,18 @@ const Profile = () => {
 
             {/* Projects Section */}
             <div className="bg-white rounded-2xl shadow-soft border border-neutral-200 p-6">
+              <div className="heading-container projects-heading">
+                <h2 className="text-xl font-semibold text-blue-600 mb-4">📁 Projects</h2>
+              </div>
               <ProjectManager projects={userProfile.projects} />
             </div>
 
             {/* Reviews Section */}
             {userProfile.reviews && userProfile.reviews.length > 0 && (
               <div className="bg-white rounded-2xl shadow-soft border border-neutral-200 p-6">
-                <h2 className="text-xl font-semibold text-neutral-900 mb-4">Recent Reviews</h2>
+                <div className="heading-container reviews-heading">
+                  <h2 className="text-xl font-semibold text-blue-600 mb-4">⭐ Recent Reviews</h2>
+                </div>
                 <div className="space-y-3">
                   {userProfile.reviews.slice(-5).reverse().map((review, idx) => (
                     <div key={idx} className="p-4 bg-neutral-50 rounded-xl border border-neutral-200">

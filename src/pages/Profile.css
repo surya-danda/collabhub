@@ -1,0 +1,215 @@
+/* Heading Container Styles */
+.heading-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 12px 0;
+  margin-bottom: 12px;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.heading-container h2 {
+  position: relative;
+  z-index: 2;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.heading-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: 1;
+}
+
+/* ============================================ */
+/* CLASSIC METRIC BOX STYLES */
+/* ============================================ */
+
+.metric-box {
+  animation: slideInUp 0.6s ease-out backwards;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-box:nth-child(1) { animation-delay: 0.1s; }
+.metric-box:nth-child(2) { animation-delay: 0.2s; }
+.metric-box:nth-child(3) { animation-delay: 0.3s; }
+.metric-box:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Metric box hover effect */
+.metric-box {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.metric-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Metric box border glow on hover */
+.metric-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.metric-box:hover::before {
+  opacity: 1;
+}
+
+/* Metric icon animation */
+.metric-box span {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.metric-box:hover span {
+  transform: scale(1.2) rotate(10deg);
+}
+
+/* Responsive metric boxes */
+@media (max-width: 768px) {
+  .metric-box {
+    padding: 1rem;
+  }
+
+  .metric-box span {
+    font-size: 2rem;
+  }
+
+  .metric-box .text-3xl {
+    font-size: 1.875rem;
+  }
+}
+
+/* Badges Heading with Trophy Background */
+.badges-heading {
+  background-image: linear-gradient(135deg, #e8f4f8 0%, #b8e6f0 100%),
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="trophy" patternUnits="userSpaceOnUse" width="50" height="50"><path d="M25 10 L30 20 L25 30 L20 20 Z" fill="%23FFD700" opacity="0.3"/></pattern></defs><rect fill="url(%23trophy)" width="100" height="100"/></svg>');
+}
+
+/* Skills Heading with Lightning Background */
+.skills-heading {
+  background-image: linear-gradient(135deg, #e0f2f7 0%, #b3e5fc 100%),
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 10 L60 40 L90 40 L70 60 L80 90 L50 70 L20 90 L30 60 L10 40 L40 40 Z" fill="%2300BCD4" opacity="0.2"/></svg>');
+}
+
+/* Projects Heading with Folder Background */
+.projects-heading {
+  background-image: linear-gradient(135deg, #f5e6ff 0%, #e6ccff 100%),
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="30" width="30" height="40" fill="%239C27B0" opacity="0.2" rx="2"/><rect x="60" y="30" width="30" height="40" fill="%239C27B0" opacity="0.15" rx="2"/></svg>');
+}
+
+/* Reviews Heading with Star Background */
+.reviews-heading {
+  background-image: linear-gradient(135deg, #fff9e6 0%, #ffe082 100%),
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 10 L61 40 L92 40 L70 60 L81 90 L50 70 L19 90 L30 60 L8 40 L39 40 Z" fill="%23FFD700" opacity="0.2"/><path d="M25 20 L30 32 L43 32 L33 42 L38 54 L25 44 L12 54 L17 42 L7 32 L20 32 Z" fill="%23FFC107" opacity="0.15"/><path d="M75 50 L79 60 L90 60 L82 67 L86 77 L75 70 L64 77 L68 67 L60 60 L71 60 Z" fill="%23FFC107" opacity="0.15"/></svg>');
+}
+
+/* Additional text effect */
+.heading-container h2 {
+  transition: all 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .heading-container {
+    padding: 8px 0;
+  }
+
+  .heading-container h2 {
+    font-size: 1.1rem;
+  }
+}
+
+/* ============================================ */
+/* SMOOTH THEME TRANSITION STYLES */
+/* ============================================ */
+
+/* Global theme transition */
+:root.theme-transition,
+:root.theme-transition * {
+  transition: background-color 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out !important;
+}
+
+/* Card and container smooth transitions */
+.bg-white,
+.bg-gradient-to-br,
+.dark\:bg-slate-800,
+.dark\:from-slate-800,
+.dark\:to-pink-900,
+.rounded-2xl {
+  transition: background-color 0.5s ease-in-out,
+              background 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out;
+}
+
+/* Text color smooth transitions */
+h1, h2, h3, h4, h5, h6, p, span, div {
+  transition: color 0.5s ease-in-out,
+              background-color 0.5s ease-in-out;
+}
+
+/* Border transitions */
+.border {
+  transition: border-color 0.5s ease-in-out;
+}
+
+/* Shadow transitions */
+.shadow-soft,
+.shadow-lg,
+.shadow-xl {
+  transition: box-shadow 0.5s ease-in-out;
+}
+
+/* Profile page specific transitions */
+.bg-gradient-to-br,
+.heading-container {
+  transition: background 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out;
+}
+
+/* Ensure smooth background transitions on full page */
+body, html {
+  transition: background-color 0.5s ease-in-out;
+}
+
+/* Smooth transitions for badges, skills, projects sections */
+.space-y-6 > div {
+  transition: background-color 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out,
+              color 0.5s ease-in-out;
+}

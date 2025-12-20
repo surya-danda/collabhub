@@ -1,0 +1,80 @@
+/* Welcome Hero Section */
+.welcome-hero {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.welcome-hero:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Metric Cards Animation */
+.welcome-hero > div > div > div > div {
+  animation: slideInUp 0.6s ease-out backwards;
+}
+
+.welcome-hero > div > div > div > div:nth-child(1) { animation-delay: 0.1s; }
+.welcome-hero > div > div > div > div:nth-child(2) { animation-delay: 0.2s; }
+.welcome-hero > div > div > div > div:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Grid responsive adjustments */
+@media (max-width: 768px) {
+  .welcome-hero {
+    padding: 1.5rem;
+  }
+
+  .welcome-hero h1 {
+    font-size: 2rem;
+  }
+
+  .welcome-hero p {
+    font-size: 1rem;
+  }
+}
+
+/* Smooth transitions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+/* Prevent unnecessary animations on non-interactive elements */
+div, p, span {
+  transition-duration: 0ms;
+}
+
+/* Interactive elements only */
+button, a, input, textarea, select {
+  transition-duration: 300ms;
+}
+
+/* Dark mode specific */
+@media (prefers-color-scheme: dark) {
+  .welcome-hero {
+    background-color: rgba(30, 41, 59, 0.4);
+  }
+}
+

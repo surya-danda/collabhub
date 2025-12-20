@@ -1,0 +1,118 @@
+/* Theme Transition Styles */
+:root.theme-transition,
+:root.theme-transition * {
+  transition: background-color 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out !important;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-icon-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: themeSwitch 0.5s ease-in-out;
+}
+
+@keyframes themeSwitch {
+  0% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* Smooth hover effect */
+.theme-toggle:hover {
+  background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+}
+
+.dark .theme-toggle:hover {
+  background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+}
+
+/* Button ripple effect */
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+  pointer-events: none;
+}
+
+.theme-toggle:active::before {
+  width: 200px;
+  height: 200px;
+}
+
+/* Ensure smooth color transitions for all elements */
+body {
+  transition: background-color 0.5s ease-in-out;
+}
+
+html {
+  transition: background-color 0.5s ease-in-out;
+}
+
+/* Smooth transitions for common elements */
+a, button, input, textarea, select {
+  transition: background-color 0.5s ease-in-out,
+              color 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out;
+}
+
+/* Prevent transitions during normal interaction except theme change */
+html:not(.theme-transition) * {
+  transition-duration: 300ms !important;
+}
+
+/* Smooth page background transition */
+.min-h-screen {
+  transition: background 0.5s ease-in-out;
+}
+
+/* Card and container transitions */
+.rounded-2xl, .rounded-3xl, .rounded-xl, .rounded-lg {
+  transition: background-color 0.5s ease-in-out,
+              border-color 0.5s ease-in-out,
+              box-shadow 0.5s ease-in-out;
+}
+
+/* Text transitions */
+h1, h2, h3, h4, h5, h6, p, span {
+  transition: color 0.5s ease-in-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .theme-toggle {
+    padding: 0.5rem;
+  }
+
+  .theme-icon-container {
+    font-size: 1rem;
+  }
+}
